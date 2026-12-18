@@ -33,25 +33,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate football contribution SVG
+      - name: Generate dark and light football contribution SVGs
         env:
           # Uses optional PAT (CONTRIB_TOKEN) if configured, otherwise falls back
           # to the built-in GITHUB_TOKEN (sufficient for public contributions).
           GITHUB_TOKEN: ${{ secrets.CONTRIB_TOKEN || secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: Shubhamyadav-coder
         run: |
-          python3 football.py --username "$GITHUB_USERNAME" --output dist/football-contribution.svg
+          python3 football.py --username "$GITHUB_USERNAME" --output-dir dist --theme both
 
-      - name: Commit and push updated animation if changed
+      - name: Commit and push updated animations if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if git diff --quiet -- dist/football-contribution.svg && [ -z "$(git ls-files --others --exclude-standard -- dist/football-contribution.svg)" ]; then
-            echo "No changes detected in dist/football-contribution.svg; skipping commit."
+          if git diff --quiet -- dist/ && [ -z "$(git ls-files --others --exclude-standard -- dist/)" ]; then
+            echo "No changes detected in dist/; skipping commit."
             exit 0
           fi
 
-          git add dist/football-contribution.svg
+          git add dist/football-dark.svg dist/football-light.svg dist/football-contribution.svg
           git commit -m "chore: update football contribution animation"
           git push
