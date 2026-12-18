@@ -1,21 +1,51 @@
-# GitHub Football Contribution Animation
+# GitHub Football Contribution Animation ⚽
 
-A Vercel Python function that returns an animated SVG of the GitHub contribution calendar for `Shubhamyadav-coder`.
+A GitHub-native animated contribution graph for [`Shubhamyadav-coder`](https://github.com/Shubhamyadav-coder): a footballer stands in the left corner and kicks a football in an arc across every active day on the contribution calendar, popping each cell in a continuous loop.
 
-## Deploy
-
-1. Push this folder to a new GitHub repository.
-2. Import that repository into Vercel.
-3. In Vercel Project Settings → Environment Variables, add `GITHUB_TOKEN` with a GitHub personal access token that can read your user profile data.
-4. Redeploy after adding the variable.
-5. Test `https://YOUR-PROJECT.vercel.app/api/football`.
-
-## Add to your GitHub profile README
-
-```html
 <p align="center">
-  <img src="https://YOUR-PROJECT.vercel.app/api/football" width="100%" alt="Football contribution animation" />
+  <img src="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-contribution.svg" width="100%" alt="GitHub Football Contribution Animation" />
 </p>
+
+## Architecture
+
+No external server or Vercel deployment is required. Everything runs natively on GitHub:
+
+```text
+GitHub Actions (daily schedule + manual workflow_dispatch)
+        │
+        ▼
+GitHub GraphQL API (fetches real contribution calendar)
+        │
+        ▼
+football.py (zero-dependency Python 3 SVG generator)
+        │
+        ▼
+dist/football-contribution.svg (committed only when changed)
+        │
+        ▼
+GitHub Profile README (Shubhamyadav-coder/Shubhamyadav-coder)
 ```
 
-The token must remain in Vercel environment variables. Never commit it to this repository or put it in your README.
+## Authentication & Secrets
+
+- **Default (zero setup required):** The workflow uses GitHub Actions' built-in `secrets.GITHUB_TOKEN` with `contents: write` permission. This works automatically for public GitHub contributions.
+- **Optional (`CONTRIB_TOKEN`):** If you also want **private repository contributions** counted (assuming "Include private contributions on my profile" is enabled in your GitHub profile settings), create a repository secret named `CONTRIB_TOKEN` with a Personal Access Token that has minimum scope `read:user`. The workflow automatically prefers `CONTRIB_TOKEN` when present and falls back to `GITHUB_TOKEN`.
+
+Never commit tokens or credentials to this repository.
+
+## Running Locally
+
+```bash
+export GITHUB_TOKEN="your_github_token"
+python3 football.py --username Shubhamyadav-coder --output dist/football-contribution.svg
+```
+
+## Embedding in a GitHub Profile README
+
+```markdown
+### MY GITHUB ACTIVITY ⚽
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-contribution.svg" width="100%" alt="GitHub Football Contribution Animation" />
+</p>
+```

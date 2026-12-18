@@ -1,0 +1,57 @@
+name: Generate Football Contribution Animation
+
+on:
+  schedule:
+    # Run daily at 00:00 UTC
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "football.py"
+      - ".github/workflows/generate-football.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-football-animation
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    name: Generate and update contribution animation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate football contribution SVG
+        env:
+          # Uses optional PAT (CONTRIB_TOKEN) if configured, otherwise falls back
+          # to the built-in GITHUB_TOKEN (sufficient for public contributions).
+          GITHUB_TOKEN: ${{ secrets.CONTRIB_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: Shubhamyadav-coder
+        run: |
+          python3 football.py --username "$GITHUB_USERNAME" --output dist/football-contribution.svg
+
+      - name: Commit and push updated animation if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet -- dist/football-contribution.svg && [ -z "$(git ls-files --others --exclude-standard -- dist/football-contribution.svg)" ]; then
+            echo "No changes detected in dist/football-contribution.svg; skipping commit."
+            exit 0
+          fi
+
+          git add dist/football-contribution.svg
+          git commit -m "chore: update football contribution animation"
+          git push
