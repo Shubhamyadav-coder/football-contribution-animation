@@ -1,63 +1,111 @@
-# GitHub Football Contribution Animation ⚽
+# GitHub Football Contribution Animation
 
-A GitHub-native, theme-adaptive (dark & light) animated contribution card for [`Shubhamyadav-coder`](https://github.com/Shubhamyadav-coder): an articulated footballer stands on the left touchline and strikes spinning 3D footballs with luminous parabolic comet trails into every active day on your real 53-week GitHub contribution calendar.
+A theme-adaptive animated SVG that turns a GitHub contribution calendar into a football scene: an illustrated footballer kicks animated balls toward active contribution days.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-light.svg" />
-    <img src="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-dark.svg" width="100%" alt="GitHub Football Contribution Animation" />
-  </picture>
-</p>
+The card uses real contribution-calendar data for the selected GitHub account and is generated with Python and SVG. It is designed to run on GitHub Actions without a separate server.
 
-## Highlights
+## Preview
 
-- **Theme-adaptive Dark & Light cards** using native `<picture>` (`prefers-color-scheme`) so it blends seamlessly with both GitHub Dark and GitHub Light.
-- **Real GitHub calendar telemetry:** 53-week grid with month & weekday labels, real contribution count, active days, peak day, and synchronized matchday progress bar.
-- **Zero-server, zero-dependency architecture:** Pure Python 3 standard library + SMIL SVG updated automatically via GitHub Actions.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-light.svg" />
+  <img src="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-dark.svg" width="100%" alt="Animated football-themed GitHub contribution calendar" />
+</picture>
 
-## Architecture
+## Features
+
+- **Real contribution data:** displays a 53-week contribution calendar.
+- **Dark and light themes:** separate SVG outputs are selected with the README `<picture>` element.
+- **Animated football scene:** an illustrated player, footballs, and motion trails connect the visual to active contribution days.
+- **Contribution summary:** includes calendar labels and contribution activity indicators generated from the fetched data.
+- **No application server:** generation uses Python's standard library and SVG animation.
+- **Automated updates:** GitHub Actions can regenerate the SVG on a daily schedule or through a manual workflow run.
+
+## How it works
 
 ```text
-GitHub Actions (daily schedule + workflow_dispatch)
-        │
-        ▼
-GitHub GraphQL API (fetches 53-week contribution calendar)
-        │
-        ▼
-football.py (zero-dependency Python 3 dual-theme SVG generator)
-        │
-        ▼
-dist/football-dark.svg & dist/football-light.svg (committed only when changed)
-        │
-        ▼
-GitHub Profile README (Shubhamyadav-coder/Shubhamyadav-coder)
+GitHub Actions
+     │
+     ▼
+GitHub GraphQL API
+(fetch contribution calendar)
+     │
+     ▼
+football.py
+(generate themed SVG files)
+     │
+     ▼
+dist/football-dark.svg
+ dist/football-light.svg
+     │
+     ▼
+GitHub profile README
 ```
 
-## Authentication & Secrets
+The generated files are committed only when their contents change.
 
-- **Default (zero setup required):** Uses GitHub Actions' built-in `secrets.GITHUB_TOKEN` with `contents: write` permission (works automatically for public contributions).
-- **Optional (`CONTRIB_TOKEN`):** To also include private repository contributions (with "Include private contributions on my profile" enabled in GitHub settings), add a repository secret named `CONTRIB_TOKEN` with a Personal Access Token having minimum scope `read:user`.
+## Run locally
 
-Never commit tokens or credentials to this repository.
+### 1. Clone the repository
 
-## Running Locally
+```bash
+git clone https://github.com/Shubhamyadav-coder/football-contribution-animation.git
+cd football-contribution-animation
+```
+
+### 2. Provide a GitHub token
+
+The script reads `GITHUB_TOKEN` when run locally. Create a token with the minimum permissions required to read the contribution data for the account you want to display, then set it in your shell.
+
+**macOS / Linux**
 
 ```bash
 export GITHUB_TOKEN="your_github_token"
+```
+
+**PowerShell**
+
+```powershell
+$env:GITHUB_TOKEN = "your_github_token"
+```
+
+Never commit a token or paste it into the source code.
+
+### 3. Generate both themes
+
+```bash
 python3 football.py --username Shubhamyadav-coder --output-dir dist --theme both
 ```
 
-## Embedding in a GitHub Profile README
+The generated files are written to `dist/`.
+
+## GitHub Actions authentication
+
+The workflow uses GitHub Actions' built-in `GITHUB_TOKEN` with repository content-write permission to update generated files for public contribution data.
+
+To include private contribution data, the repository supports an optional `CONTRIB_TOKEN` secret. Configure it only in the repository's Actions secrets, with the minimum `read:user` scope required by the project, and enable **Include private contributions on my profile** in GitHub settings. Do not store personal access tokens in tracked files.
+
+## Embed the animation in a profile README
 
 ```html
-### MY GITHUB ACTIVITY ⚽
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-light.svg" />
-    <img src="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-dark.svg" width="100%" alt="GitHub Football Contribution Animation" />
-  </picture>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-light.svg" />
+  <img src="https://raw.githubusercontent.com/Shubhamyadav-coder/football-contribution-animation/main/dist/football-dark.svg" width="100%" alt="Football-themed GitHub contribution animation" />
+</picture>
 ```
+
+## Project files
+
+| Path | Purpose |
+| --- | --- |
+| `football.py` | Fetches contribution data and generates the SVG cards |
+| `.github/workflows/` | Scheduled and manually triggered automation |
+| `dist/` | Generated dark and light SVG files |
+| `football-preview.svg` | Preview asset |
+
+## Notes
+
+- The public card reflects the contribution data available to the workflow token.
+- Private contributions require the optional token and the corresponding GitHub profile setting.
+- GitHub Actions must have permission to write generated files back to the repository.
